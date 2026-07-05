@@ -10,6 +10,42 @@ interface LoginModalProps {
 }
 
 type Role = "student" | "teacher";
+type AccountType = "Student" | "Instructor";
+
+interface AdditionalDetails {
+  _id: string;
+  gender: string | null;
+  dateOfBirth: string | null;
+  mobile: number | null;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+}
+
+interface LoginUser {
+  _id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string | null;
+  accountType: AccountType;
+  addtionalDetails: AdditionalDetails;
+  courses: unknown[];
+  image: string;
+  courseProgress: unknown[];
+  cart: unknown[];
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+  token: string;
+}
+
+interface LoginResponse {
+  success: boolean;
+  token: string;
+  user: LoginUser;
+  message: string;
+}
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -68,20 +104,30 @@ export default function LoginModal({ onClose }: LoginModalProps) {
 
     try {
       const baseUrl = process.env.NEXT_PUBLIC_API_URL;
-      const res = await fetch(`${baseUrl}/api/v1/auth/login`, {
+      const res = await fetch(`${baseUrl}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: trimmedEmail, password }),
       });
 
-      if (!res.ok) {
-        const data = await res.json().catch(() => null);
+      const data: LoginResponse | null = await res.json().catch(() => null);
+
+      if (!res.ok || !data?.success) {
         throw new Error(data?.message || "Invalid email or password.");
       }
 
-      // Login succeeded — send them to the right dashboard
-      router.push(role === "student" ? "/Student" : "/Teacher");
+      // Persist the session locally.
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+
+      // Route based on the account type the server assigned to this user,
+      // not the role toggle the person picked in the UI.
       onClose();
+      if (data.user.accountType === "Instructor") {
+        router.push("/Instructor");
+      } else {
+        router.push("/Student");
+      }
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to log in. Please try again."
@@ -144,7 +190,7 @@ export default function LoginModal({ onClose }: LoginModalProps) {
         </div>
 
         {/* Role toggle */}
-        <div className="grid grid-cols-2 gap-2 bg-slate-100 rounded-full p-1 mb-5">
+        {/* <div className="grid grid-cols-2 gap-2 bg-slate-100 rounded-full p-1 mb-5">
           <button
             type="button"
             onClick={() => setRole("student")}
@@ -169,7 +215,7 @@ export default function LoginModal({ onClose }: LoginModalProps) {
             <UserRound size={18} />
             Teacher
           </button>
-        </div>
+        </div> */}
 
         <div className="space-y-3">
           <div>

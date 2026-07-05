@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X, Mail, Loader2, CheckCircle2 } from "lucide-react";
+import SignupDetailsModal from "./SignupDetailsModal";
 
 interface SignupModalProps {
   onClose: () => void;
@@ -15,6 +16,7 @@ export default function SignupModal({ onClose }: SignupModalProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
   const [visible, setVisible] = useState(false);
   const [mounted, setMounted] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -64,7 +66,7 @@ export default function SignupModal({ onClose }: SignupModalProps) {
 
     try {
       const baseUrl = process.env.NEXT_PUBLIC_API_URL;
-      const res = await fetch(`${baseUrl}/api/v1/auth/sendotp`, {
+      const res = await fetch(`${baseUrl}/auth/sendotp`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: trimmed }),
@@ -92,6 +94,21 @@ export default function SignupModal({ onClose }: SignupModalProps) {
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") handleGetOtp();
   };
+
+  // Once the OTP has been sent, hand off to the signup-details modal.
+  // Returning to this step (e.g. "wrong email") just resets success/showDetails.
+  if (showDetails) {
+    return (
+      <SignupDetailsModal
+        email={email.trim()}
+        onClose={onClose}
+        onBack={() => {
+          setShowDetails(false);
+          setSuccess(false);
+        }}
+      />
+    );
+  }
 
   if (!mounted) return null;
 
@@ -151,6 +168,13 @@ export default function SignupModal({ onClose }: SignupModalProps) {
               <span className="font-medium text-slate-700">{email}</span> for
               your verification code.
             </p>
+
+            <button
+              onClick={() => setShowDetails(true)}
+              className="mt-3 w-full bg-green-600 hover:bg-green-700 active:scale-[0.98] transition-all duration-300 text-white font-semibold py-3 sm:py-3.5 rounded-full shadow-lg shadow-green-600/20 hover:shadow-xl hover:shadow-green-600/30"
+            >
+              Continue
+            </button>
           </div>
         ) : (
           <>
