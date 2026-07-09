@@ -127,11 +127,13 @@ export default function CourseDetailPage() {
       const token = localStorage.getItem("token");
       const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 
-      // NOTE: endpoint guessed as /course/delete/:id — confirm this against
-      // your actual API before relying on it.
-      const res = await fetch(`${baseUrl}/course/delete/${courseId}`, {
+      const res = await fetch(`${baseUrl}/course/delete`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ id: courseId }),
       });
 
       if (!res.ok) {
