@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   UserRound,
 } from "lucide-react";
+import Loading from "@/components/Loading";
 
 interface InstructorProfile {
   _id: string;
@@ -102,6 +103,7 @@ export default function InstructorPage() {
 
   return (
     <div className="min-h-screen bg-white">
+      {profileLoading && <Loading text="Loading..." />}
       {/* Navbar */}
       <header className="sticky top-0 z-40 bg-white border-b border-slate-100">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -149,7 +151,7 @@ export default function InstructorPage() {
                   className="flex items-center gap-2 rounded-full hover:bg-slate-50 p-1 pr-2 transition-colors duration-200"
                 >
                   {profileLoading ? (
-                    <div className="h-9 w-9 rounded-full bg-slate-100 animate-pulse" />
+                    <div className="h-9 w-9 rounded-full bg-slate-100" />
                   ) : (
                     <img
                       src={
@@ -231,7 +233,7 @@ export default function InstructorPage() {
         <div className="mb-6 sm:mb-8">
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
             {profileLoading ? (
-              <span className="inline-block h-8 w-56 bg-slate-100 rounded-lg animate-pulse" />
+              <span className="inline-block h-8 w-56 rounded-lg" />
             ) : (
               `Welcome back${profile?.firstName ? `, ${profile.firstName}` : ""}`
             )}
